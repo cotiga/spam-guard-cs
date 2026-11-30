@@ -81,6 +81,7 @@ return [
         'loan', 'credit', 'payday', 'cash',
         'porn', 'adult', 'xxx', 'sex', 'dating', 'hookup',
         'tempmail', 'mailinator', 'guerrilla', 'throwaway', 'fakeinbox', 'temp-mail', 'emailondeck',
+        'jmailservice',
     ],
 
     /*
