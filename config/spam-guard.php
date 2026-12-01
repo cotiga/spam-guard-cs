@@ -142,6 +142,13 @@ return [
     */
     'gibberish_message' => [
         'min_length_without_space' => 30,
+        // Paires de lettres quasi absentes du français et de l'anglais : 3 dans un même
+        // mot de 10 lettres et plus = mot tapé au hasard (voir hasKeyboardMashWords).
+        'rare_bigrams' => [
+            'qw', 'wq', 'fh', 'hf', 'wf', 'fw', 'hw', 'jf', 'fj', 'uw', 'wg', 'gw', 'qf', 'fq',
+            'hq', 'qh', 'wd', 'jw', 'wj', 'xj', 'jx', 'zx', 'xz', 'vq', 'qv', 'kq', 'qk', 'vw',
+            'wv', 'jg', 'gj', 'jh', 'hj', 'qj', 'jq', 'qd', 'dq', 'yq', 'qy',
+        ],
     ],
 
 ];

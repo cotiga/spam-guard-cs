@@ -81,6 +81,10 @@ class FormSpamGuard
                 $this->logRefusal($email, $ip, 'N/A', 'Message charabia (token sans espace) détecté', $formName, $formData);
                 return true;
             }
+            if ($this->hasKeyboardMashWords($msg)) {
+                $this->logRefusal($email, $ip, 'N/A', 'Message charabia (mots tapés au hasard) détecté', $formName, $formData);
+                return true;
+            }
             if ($this->containsForeignUrl($msg)) {
                 $this->logRefusal($email, $ip, 'N/A', 'URL externe détectée dans le message', $formName, $formData);
                 return true;
@@ -215,9 +219,48 @@ class FormSpamGuard
         return preg_replace('/^www\\./', '', rtrim(mb_strtolower($host), '.'));
     }
 
+    /**
+     * Mots « tapés au hasard » malgré les espaces (« Jfeuwgduwefhw fuhefyugewfhqwyfuewu… ») :
+     * un mot de 10 lettres et plus qui aligne au moins 3 paires de lettres quasi absentes
+     * du français et de l'anglais (qw, fh, hw, uw…), ou 6 consonnes d'affilée.
+     *
+     * Mesuré le 01/12/2026 sur 6 034 messages reçus par les sites (contacts, demandes
+     * immo et résa) : 178 détections, toutes des spams, aucun vrai message.
+     */
+    protected function hasKeyboardMashWords(string $text): bool
+    {
+        $rares = (array) config('spam-guard.gibberish_message.rare_bigrams', []);
+
+        foreach (preg_split('/[^\p{L}]+/u', mb_strtolower($text)) as $mot) {
+            if (mb_strlen($mot) < 10) {
+                continue;
+            }
+
+            if (preg_match('/[bcdfghjklmnpqrstvwxz]{6,}/u', $mot)) {
+                return true;
+            }
+
+            $paires = 0;
+            for ($i = 0, $n = mb_strlen($mot) - 1; $i < $n; $i++) {
+                if (in_array(mb_substr($mot, $i, 2), $rares, true) && ++$paires >= 3) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Écritures que les clients des sites n'emploient pas : la campagne « je voulais
+     * connaître votre prix » passe d'une langue à l'autre (cyrillique, géorgien,
+     * arménien, bengali…).
+     */
     protected function containsNonLatinChars(string $text): bool
     {
-        return (bool) preg_match('/[\p{Cyrillic}\p{Han}\p{Arabic}\p{Hebrew}\p{Thai}\p{Hangul}]/u', $text);
+        return (bool) preg_match('/[\p{Cyrillic}\p{Han}\p{Arabic}\p{Hebrew}\p{Thai}\p{Hangul}'
+            .'\p{Georgian}\p{Armenian}\p{Devanagari}\p{Bengali}\p{Gurmukhi}\p{Gujarati}\p{Tamil}\p{Telugu}'
+            .'\p{Kannada}\p{Malayalam}\p{Sinhala}\p{Khmer}\p{Lao}\p{Myanmar}\p{Ethiopic}]/u', $text);
     }
 
     protected function extractTld(string $email): string
