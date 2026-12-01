@@ -36,6 +36,12 @@ class FormSpamGuard
             return true;
         }
 
+        $nomSaisi = is_string($formData['nom'] ?? null) ? mb_strtolower(trim($formData['nom'])) : '';
+        if ($nomSaisi !== '' && in_array($nomSaisi, array_map('mb_strtolower', (array) config('spam-guard.blocked_names', [])), true)) {
+            $this->logRefusal($email, $ip, 'N/A', 'Nom banni', $formName, $formData);
+            return true;
+        }
+
         // Délai minimal de remplissage (formulaires équipés de la vue spam-guard::chrono).
         // Avant le rate limit : un envoi de robot ne doit pas entamer le quota de l'IP.
         $duree = FormTimer::tropRapide(request()->input(FormTimer::CHAMP));

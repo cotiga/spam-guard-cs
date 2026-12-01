@@ -46,6 +46,12 @@ return [
     | Rate limiting formulaires
     |--------------------------------------------------------------------------
     */
+    // Noms refusés (comparaison exacte, sans tenir compte des majuscules) : campagnes
+    // qui changent d'email et d'IP mais gardent leur nom.
+    'blocked_names' => [
+        'roberttancy', // « je voulais connaître votre prix » en 20 langues, depuis 07/2026
+    ],
+
     // Délai minimal de remplissage, en secondes (vue spam-guard::chrono dans le formulaire).
     // Jamais posé sur connexion / inscription / mot de passe : préremplis par le navigateur.
     'min_fill_seconds' => 3,
