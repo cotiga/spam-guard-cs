@@ -5,6 +5,7 @@ namespace Cotiga\SpamGuard\Services;
 use Cotiga\SpamGuard\Models\BannedEmail;
 use Cotiga\SpamGuard\Models\BannedIp;
 use Cotiga\SpamGuard\Models\RefusedContact;
+use Cotiga\SpamGuard\Support\FormTimer;
 use Illuminate\Support\Facades\RateLimiter;
 use Stevebauman\Location\Facades\Location;
 
@@ -32,6 +33,14 @@ class FormSpamGuard
         // E-mail banni manuellement depuis l'admin → refus immédiat (comparaison normalisée).
         if ($email !== '' && BannedEmail::where('mel', mb_strtolower(trim($email)))->exists()) {
             $this->logRefusal($email, $ip, 'N/A', 'E-mail banni', $formName, $formData);
+            return true;
+        }
+
+        // Délai minimal de remplissage (formulaires équipés de la vue spam-guard::chrono).
+        // Avant le rate limit : un envoi de robot ne doit pas entamer le quota de l'IP.
+        $duree = FormTimer::tropRapide(request()->input(FormTimer::CHAMP));
+        if ($duree !== null) {
+            $this->logRefusal($email, $ip, 'N/A', 'Envoi trop rapide ('.number_format($duree, 1, ',', '').' s)', $formName, $formData);
             return true;
         }
 

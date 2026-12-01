@@ -46,6 +46,10 @@ return [
     | Rate limiting formulaires
     |--------------------------------------------------------------------------
     */
+    // Délai minimal de remplissage, en secondes (vue spam-guard::chrono dans le formulaire).
+    // Jamais posé sur connexion / inscription / mot de passe : préremplis par le navigateur.
+    'min_fill_seconds' => 3,
+
     'rate_limit_max_attempts' => 3,
     'rate_limit_decay_seconds' => 3600,
 
